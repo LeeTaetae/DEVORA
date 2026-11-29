@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('게시글 편집')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <section class="form-panel">
+        <h1 th:text="${postId == null ? '게시글 작성' : '게시글 수정'}"></h1>
+        <form method="post" th:action="${postId == null} ? @{/posts} : @{/posts/{id}/edit(id=${postId})}"
+              th:object="${postRequest}" novalidate>
+            <label for="title">제목</label>
+            <input th:field="*{title}">
+            <p class="error" th:errors="*{title}"></p>
+            <label for="categoryId">카테고리</label>
+            <select th:field="*{categoryId}">
+                <option value="">선택해주세요</option>
+                <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.categoryName}"></option>
+            </select>
+            <p class="error" th:errors="*{categoryId}"></p>
+            <label for="postType">게시글 유형</label>
+            <select th:field="*{postType}">
+                <option value="">선택해주세요</option>
+                <option th:each="type : ${types}" th:value="${type.name()}" th:text="${type.label}"></option>
+            </select>
+            <p class="error" th:errors="*{postType}"></p>
+            <label for="description">내용</label>
+            <textarea th:field="*{description}"></textarea>
+            <p class="error" th:errors="*{description}"></p>
+            <div class="actions">
+                <button type="submit">저장</button>
+                <a th:href="${postId == null} ? @{/posts} : @{/posts/{id}(id=${postId})}">취소</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

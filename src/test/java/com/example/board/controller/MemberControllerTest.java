@@ -17,11 +17,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.example.board.config.security.SecurityConfig;
 import com.example.board.entity.Member;
 import com.example.board.entity.Role;
 import com.example.board.service.MemberService;
+import com.example.board.service.MemberInputException;
 import com.example.board.support.StubViewResolverConfig;
 
 @WebMvcTest(controllers = MemberController.class)
@@ -35,9 +37,11 @@ class MemberControllerTest {
     private MemberService memberService;
 
     private Member loggedInMember() {
-        return Member.builder()
+        Member member = Member.builder()
                 .username("user1").password("encoded").name("홍길동").email("user1@test.com").role(Role.USER)
                 .build();
+        ReflectionTestUtils.setField(member, "userId", 1L);
+        return member;
     }
 
     @Test
@@ -80,8 +84,8 @@ class MemberControllerTest {
 
     @Test
     void 현재비밀번호가_틀리면_에러와함께_폼을_다시_보여준다() throws Exception {
-        doThrow(new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다."))
-                .when(memberService).changePassword(eq("user1@test.com"), any());
+        doThrow(new MemberInputException("currentPassword", "현재 비밀번호가 일치하지 않습니다."))
+                .when(memberService).changePassword(eq(1L), any());
 
         mockMvc.perform(post("/members/password")
                         .with(user(loggedInMember()))

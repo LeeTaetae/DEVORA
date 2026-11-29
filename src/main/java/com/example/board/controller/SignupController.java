@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import com.example.board.dto.SignupRequest;
 import com.example.board.service.MemberService;
+import com.example.board.service.MemberInputException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,8 +35,8 @@ public class SignupController {
 
         try {
             memberService.signup(request);
-        } catch (IllegalArgumentException e) {
-            bindingResult.reject("signupError", e.getMessage());
+        } catch (MemberInputException e) {
+            bindingResult.rejectValue(e.getField(), "signupError", e.getMessage());
             return "signup";
         }
 

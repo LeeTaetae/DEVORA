@@ -1,9 +1,12 @@
 package com.example.board.service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.board.dto.AdminMemberUpdateRequest;
@@ -25,12 +28,13 @@ public class MemberService {
     @Transactional
     public Long signup(SignupRequest request) {
         if (memberRepository.existsByUsername(request.getUsername())) {
-            throw new IllegalArgumentException("이미 사용 중인 아이디입니다.");
+            throw new MemberInputException("username", "이미 사용 중인 아이디입니다.");
         }
         if (memberRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
+            throw new MemberInputException("email", "이미 사용 중인 이메일입니다.");
         }
 
+        checkPasswordLength(request.getPassword(), "password");
         Member member = Member.builder()
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
@@ -43,15 +47,22 @@ public class MemberService {
     }
 
     @Transactional
-    public void changePassword(String email, PasswordChangeRequest request) {
-        Member member = memberRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다."));
+    public void changePassword(Long memberId, PasswordChangeRequest request) {
+        Member member = findById(memberId);
+        checkPasswordLength(request.getNewPassword(), "newPassword");
 
-        if (!passwordEncoder.matches(request.getCurrentPassword(), member.getPassword())) {
-            throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
+        if (request.getCurrentPassword().getBytes(StandardCharsets.UTF_8).length > 72
+                || !passwordEncoder.matches(request.getCurrentPassword(), member.getPassword())) {
+            throw new MemberInputException("currentPassword", "현재 비밀번호가 일치하지 않습니다.");
         }
 
         member.changePassword(passwordEncoder.encode(request.getNewPassword()));
+    }
+
+    private void checkPasswordLength(String password, String field) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new MemberInputException(field, "비밀번호는 UTF-8 기준 72바이트 이하로 입력해주세요.");
+        }
     }
 
     public List<Member> findAll() {
@@ -60,12 +71,15 @@ public class MemberService {
 
     public Member findById(Long id) {
         return memberRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다."));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."));
     }
 
     @Transactional
     public void updateByAdmin(Long id, AdminMemberUpdateRequest request) {
         Member member = findById(id);
+        if (memberRepository.existsByEmailAndUserIdNot(request.getEmail(), id)) {
+            throw new MemberInputException("email", "이미 사용 중인 이메일입니다.");
+        }
         member.updateProfile(request.getName(), request.getEmail());
     }
 

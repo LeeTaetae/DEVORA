@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원 정보 수정')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <section class="form-panel">
+        <h1>회원 정보 수정</h1>
+        <form method="post" th:action="@{/admin/members/{id}/edit(id=${memberId})}"
+              th:object="${adminMemberUpdateRequest}" novalidate>
+            <label for="name">이름</label>
+            <input th:field="*{name}">
+            <p class="error" th:errors="*{name}"></p>
+            <label for="email">이메일</label>
+            <input type="email" th:field="*{email}">
+            <p class="error" th:errors="*{email}"></p>
+            <div class="actions">
+                <button type="submit">저장</button>
+                <a th:href="@{/admin/members/{id}(id=${memberId})}">취소</a>
+            </div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('로그인')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <section class="form-panel">
+        <h1>로그인</h1>
+        <p class="error" role="alert" th:if="${param.error}">이메일 또는 비밀번호를 확인해주세요.</p>
+        <p class="notice" role="status" th:if="${param.passwordChanged}">비밀번호를 변경했습니다. 새 비밀번호로 로그인해주세요.</p>
+        <form method="post" th:action="@{/login}">
+            <label for="username">이메일</label>
+            <input id="username" name="username" type="email" autocomplete="username" required>
+            <label for="password">비밀번호</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+            <div class="actions"><button type="submit">로그인</button><a th:href="@{/signup}">회원가입</a></div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

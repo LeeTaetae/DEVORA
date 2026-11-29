@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('접근 제한')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <h1>접근 권한이 없습니다</h1>
+    <p>이 페이지를 열거나 요청한 작업을 수행할 권한이 없습니다.</p>
+    <div class="actions"><a class="button" th:href="@{/posts}">게시판으로 이동</a></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

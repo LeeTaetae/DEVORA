@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('마이페이지')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <h1>마이페이지</h1>
+    <dl class="facts">
+        <dt>아이디</dt><dd th:text="${member.loginId}"></dd>
+        <dt>이름</dt><dd th:text="${member.name}"></dd>
+        <dt>이메일</dt><dd th:text="${member.email}"></dd>
+        <dt>가입일</dt><dd th:text="${#temporals.format(member.createdAt, 'yyyy.MM.dd HH:mm')}"></dd>
+    </dl>
+    <div class="actions"><a class="button" th:href="@{/members/password}">비밀번호 변경</a></div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

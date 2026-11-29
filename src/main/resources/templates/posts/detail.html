@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('게시글')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <article>
+        <p class="meta"><span th:text="${post.categoryName}"></span><span th:text="${post.postType.label}"></span></p>
+        <h1 th:text="${post.title}"></h1>
+        <div class="meta">
+            <span th:text="${post.authorName}"></span>
+            <span th:text="|작성 ${#temporals.format(post.createdAt, 'yyyy.MM.dd HH:mm')}|"></span>
+            <span th:text="|수정 ${#temporals.format(post.updatedAt, 'yyyy.MM.dd HH:mm')}|"></span>
+            <span th:text="|조회 ${post.viewCount}|"></span>
+        </div>
+        <div class="post-body" th:text="${post.description}"></div>
+    </article>
+    <div class="actions">
+        <a class="button secondary" th:href="@{/posts}">목록</a>
+        <a class="button secondary" th:if="${owner}" th:href="@{/posts/{id}/edit(id=${post.id})}">수정</a>
+        <a class="button danger" th:if="${owner}" th:href="@{/posts/{id}/delete(id=${post.id})}">삭제</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

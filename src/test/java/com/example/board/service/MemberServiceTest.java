@@ -99,11 +99,11 @@ class MemberServiceTest {
         Member member = existingMember("user1@test.com", "old-encoded");
         PasswordChangeRequest request = new PasswordChangeRequest("old-pw", "new-pw", "new-pw");
 
-        given(memberRepository.findByEmail("user1@test.com")).willReturn(Optional.of(member));
+        given(memberRepository.findById(1L)).willReturn(Optional.of(member));
         given(passwordEncoder.matches("old-pw", "old-encoded")).willReturn(true);
         given(passwordEncoder.encode("new-pw")).willReturn("new-encoded");
 
-        memberService.changePassword("user1@test.com", request);
+        memberService.changePassword(1L, request);
 
         assertThat(member.getPassword()).isEqualTo("new-encoded");
     }
@@ -113,10 +113,10 @@ class MemberServiceTest {
         Member member = existingMember("user1@test.com", "old-encoded");
         PasswordChangeRequest request = new PasswordChangeRequest("wrong-pw", "new-pw", "new-pw");
 
-        given(memberRepository.findByEmail("user1@test.com")).willReturn(Optional.of(member));
+        given(memberRepository.findById(1L)).willReturn(Optional.of(member));
         given(passwordEncoder.matches("wrong-pw", "old-encoded")).willReturn(false);
 
-        assertThatThrownBy(() -> memberService.changePassword("user1@test.com", request))
+        assertThatThrownBy(() -> memberService.changePassword(1L, request))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("일치하지");
 

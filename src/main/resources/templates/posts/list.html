@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('게시판')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <div class="heading">
+        <h1>게시판</h1>
+        <a class="button" th:href="@{/posts/new}">글 작성</a>
+    </div>
+    <form class="filter" method="get" th:action="@{/posts}">
+        <div><label for="categoryId">카테고리</label>
+            <select id="categoryId" name="categoryId">
+                <option value="">전체 카테고리</option>
+                <option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.categoryName}"
+                        th:selected="${category.id == categoryId}"></option>
+            </select>
+        </div>
+        <div><label for="type">유형</label>
+            <select id="type" name="type">
+                <option value="">전체 유형</option>
+                <option th:each="item : ${types}" th:value="${item.name()}" th:text="${item.label}"
+                        th:selected="${item == type}"></option>
+            </select>
+        </div>
+        <div><label for="q">검색어</label><input id="q" name="q" type="search" th:value="${q}" placeholder="제목 또는 내용"></div>
+        <button type="submit">검색</button>
+    </form>
+    <p th:if="${postPage.empty}">검색 조건에 맞는 게시글이 없습니다. <a th:href="@{/posts}">전체 글 보기</a></p>
+    <ul class="entries" th:unless="${postPage.empty}">
+        <li th:each="post : ${postPage.content}">
+            <a th:href="@{/posts/{id}(id=${post.id})}" th:text="${post.title}"></a>
+            <div class="meta">
+                <span th:text="${post.categoryName}"></span><span th:text="${post.postType.label}"></span>
+                <span th:text="${post.authorName}"></span>
+                <time th:text="${#temporals.format(post.createdAt, 'yyyy.MM.dd')}"></time>
+                <span th:text="|조회 ${post.viewCount}|"></span>
+            </div>
+        </li>
+    </ul>
+    <nav class="pagination" aria-label="게시글 페이지" th:if="${postPage.totalPages > 1 or postPage.hasPrevious()}">
+        <a th:if="${postPage.hasPrevious()}"
+           th:href="@{/posts(categoryId=${categoryId},type=${type},q=${q},page=${postPage.number - 1})}">이전</a>
+        <span th:unless="${postPage.empty}" th:text="|${postPage.number + 1} / ${postPage.totalPages}|"></span>
+        <a th:if="${postPage.hasNext()}"
+           th:href="@{/posts(categoryId=${categoryId},type=${type},q=${q},page=${postPage.number + 1})}">다음</a>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

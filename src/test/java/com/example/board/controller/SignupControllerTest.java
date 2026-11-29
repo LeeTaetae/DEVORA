@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import com.example.board.config.security.SecurityConfig;
 import com.example.board.service.MemberService;
+import com.example.board.service.MemberInputException;
 import com.example.board.support.StubViewResolverConfig;
 
 @WebMvcTest(controllers = SignupController.class)
@@ -70,7 +71,7 @@ class SignupControllerTest {
 
     @Test
     void 중복아이디면_에러와함께_가입폼을_다시_보여준다() throws Exception {
-        given(memberService.signup(any())).willThrow(new IllegalArgumentException("이미 사용 중인 아이디입니다."));
+        given(memberService.signup(any())).willThrow(new MemberInputException("username", "이미 사용 중인 아이디입니다."));
 
         mockMvc.perform(post("/signup")
                         .with(csrf())

@@ -1,5 +1,7 @@
 package com.example.board.entity;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -49,6 +51,16 @@ public class Member implements UserDetails{
 
     @Column (name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @OneToMany(mappedBy = "author", cascade = CascadeType.REMOVE)
+    private List<Post> posts;
+
+    @OneToMany(mappedBy = "member", cascade = CascadeType.REMOVE)
+    private List<PostLike> likes;
+
+    public void grantAdmin() {
+        this.role = Role.ADMIN;
+    }
 
     @Builder 
     public Member(String username, String password, String name, String email, Role role) {

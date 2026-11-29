@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('홈')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <section class="hero">
+        <h1>개발자의 질문과 지식이<br>모이는 곳</h1>
+        <p>기술 질문을 올리고, 오류를 해결한 경험과 개발 지식을 공유하세요.</p>
+        <a class="button" th:href="@{/posts}">게시판 둘러보기</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

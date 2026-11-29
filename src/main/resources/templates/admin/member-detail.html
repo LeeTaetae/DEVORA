@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('회원 상세')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="shell">
+    <h1>회원 상세</h1>
+    <dl class="facts">
+        <dt>아이디</dt><dd th:text="${member.loginId}"></dd>
+        <dt>이름</dt><dd th:text="${member.name}"></dd>
+        <dt>이메일</dt><dd th:text="${member.email}"></dd>
+        <dt>권한</dt><dd th:text="${member.role}"></dd>
+        <dt>가입일</dt><dd th:text="${#temporals.format(member.createdAt, 'yyyy.MM.dd HH:mm')}"></dd>
+    </dl>
+    <div class="actions">
+        <a class="button secondary" th:href="@{/admin/members}">회원 목록</a>
+        <a class="button secondary" th:href="@{/admin/members/{id}/edit(id=${member.id})}">회원 정보 수정</a>
+        <a class="button danger" th:unless="${self}" th:href="@{/admin/members/{id}/delete(id=${member.id})}">회원 삭제</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
